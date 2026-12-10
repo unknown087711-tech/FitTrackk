@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a1c">
+  <meta name="description" content="FitTrack — catat aktivitas, pantau progres, dan rencanakan olahraga.">
+  <title>FitTrack — Strength & Endurance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="FitTrack.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Ikon vektor dipakai ulang, tanpa library ikon tambahan. -->
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h17M9 17v-6M14 17V7M19 17V3"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10m3-8v6M6 12h12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 6M3 4v7h7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-2-6-4-8 0 3-1.5 4-2 4 0-4-2-7-5-9 0 5-4 8-4 13 0 4 3 7 8 7Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7M10 11v6m4-6v6"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 11h7l-1 9 10-12h-7z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m21 16-5-5L5 21"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="FitTrack Home">
+        <span class="brand-mark"><svg class="icon"><use href="#i-bolt"></use></svg></span>
+        <span>fit<span class="accent-text">track</span><small>ACTIVE LIVING</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Navigasi utama">
+        <button class="nav-link active" data-nav="dashboard"><svg class="icon"><use href="#i-home"></use></svg>Overview</button>
+        <button class="nav-link" data-nav="activity"><svg class="icon"><use href="#i-activity"></use></svg>My Activity</button>
+        <button class="nav-link" data-nav="calisthenics"><svg class="icon"><use href="#i-dumbbell"></use></svg>Calisthenics Log</button>
+        <button class="nav-link" data-nav="schedule"><svg class="icon"><use href="#i-calendar"></use></svg>Schedule</button>
+        <button class="nav-link" data-nav="routes"><svg class="icon"><use href="#i-map"></use></svg>Routes & GPS</button>
+        <button class="nav-link" data-nav="camera"><svg class="icon"><use href="#i-camera"></use></svg>Camera & Gallery</button>
+        <button class="nav-link" data-nav="stats"><svg class="icon"><use href="#i-chart"></use></svg>Statistics</button>
+        <button class="nav-link" data-nav="coach"><svg class="icon"><use href="#i-spark"></use></svg>AI Coach</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-promo"><span class="mini-pill">YOUR NEXT MOVE</span><h3>Progress starts with showing up.</h3><p>Small steps. Big results.</p><button data-nav="activity" class="promo-action">Start moving <svg class="icon"><use href="#i-arrow"></use></svg></button></div>
+        <div class="sidebar-foot"><span class="status-dot"></span> FITTRACK PERSONAL SPACE</div>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-context"><span class="breadcrumb-label">WORKSPACE</span><span class="breadcrumb-divider">/</span><strong id="current-page-label">Overview</strong></div>
+        <div class="topbar-right"><span class="today-label" id="today-label"></span><button id="account-button" class="account-button" type="button">Masuk / Daftar</button><span class="avatar" id="account-avatar">FT</span></div>
+      </header>
+      <main class="main-content">
+        <section id="view-dashboard" class="view active" aria-labelledby="dashboard-title">
+          <div class="page-eyebrow"><span class="live-dot"></span> YOUR PERSONAL TRAINING HUB</div>
+          <div class="page-heading"><div><h1 id="dashboard-title">Make today <span class="accent-text">count.</span></h1><p>Track your movement, stay consistent, feel the progress.</p></div><button class="btn btn-outline heading-action" data-nav="activity"><svg class="icon"><use href="#i-plus"></use></svg> New activity</button></div>
+
+          <div class="hero-card">
+            <div class="hero-copy"><span class="hero-overline"><svg class="icon"><use href="#i-spark"></use></svg> THE DAILY CHALLENGE</span><h2>Every move<br>moves you <em>forward.</em></h2><p>Your pace. Your path. Your progress.</p><button class="btn btn-white" data-nav="activity">Let's get moving <svg class="icon"><use href="#i-arrow"></use></svg></button></div>
+            <div class="hero-art" aria-hidden="true"><div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div><div class="hero-ring ring-three"></div><svg viewBox="0 0 300 230"><path d="M31 190C59 170 37 120 96 125S121 37 173 58 183 160 237 132 244 48 282 35" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="15" stroke-linecap="round"/><path d="M31 190C59 170 37 120 96 125S121 37 173 58 183 160 237 132 244 48 282 35" fill="none" stroke="#ff865a" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 10"/><circle cx="31" cy="190" r="11" fill="#fff"/><circle cx="282" cy="35" r="12" fill="#ff622f" stroke="#fff" stroke-width="4"/></svg><div class="floating-badge">KEEP GOING <span>↗</span></div></div>
+          </div>
+
+          <div class="toolkit-grid" aria-label="FitTrack tools">
+            <button class="toolkit-card" data-nav="schedule"><span class="toolkit-icon orange"><svg class="icon"><use href="#i-calendar"></use></svg></span><strong>Schedule</strong><span>Plan workouts</span><svg class="toolkit-arrow icon"><use href="#i-arrow"></use></svg></button>
+            <button class="toolkit-card" data-nav="routes"><span class="toolkit-icon blue"><svg class="icon"><use href="#i-map"></use></svg></span><strong>Routes</strong><span>Track your path</span><svg class="toolkit-arrow icon"><use href="#i-arrow"></use></svg></button>
+            <button class="toolkit-card" data-nav="camera"><span class="toolkit-icon violet"><svg class="icon"><use href="#i-camera"></use></svg></span><strong>Camera</strong><span>Capture memories</span><svg class="toolkit-arrow icon"><use href="#i-arrow"></use></svg></button>
+            <button class="toolkit-card" data-nav="activity"><span class="toolkit-icon green"><svg class="icon"><use href="#i-clock"></use></svg></span><strong>Timer</strong><span>Record a session</span><svg class="toolkit-arrow icon"><use href="#i-arrow"></use></svg></button>
+          </div>
+          <div class="section-title"><div><h2>Your snapshot</h2><p>A little progress adds up.</p></div><span class="micro-label">ALL TIME</span></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon orange"><svg class="icon"><use href="#i-activity"></use></svg></span><span class="metric-flag">TOTAL</span></div><strong id="dash-total">0</strong><span>Activities logged</span></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon violet"><svg class="icon"><use href="#i-route"></use></svg></span><span class="metric-flag">DISTANCE</span></div><strong><span id="dash-distance">0.0</span><small> km</small></strong><span>Distance recorded by GPS</span></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon blue"><svg class="icon"><use href="#i-clock"></use></svg></span><span class="metric-flag">TIME</span></div><strong id="dash-duration">0m</strong><span>Time in motion</span></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon green"><svg class="icon"><use href="#i-flame"></use></svg></span><span class="metric-flag">STREAK</span></div><strong><span id="dash-streak">0</span><small> days</small></strong><span>Current active streak</span></article>
+          </div>
+
+          <div class="dashboard-columns">
+            <article class="surface-card weekly-card"><div class="card-header"><div><h3>Weekly activity</h3><p>Minutes of movement · last 7 days</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-chart"></use></svg></span></div><div class="bar-chart" id="dashboard-chart" aria-label="Grafik aktivitas tujuh hari"></div><div class="chart-footer"><span><i class="legend-square"></i> Moving time</span><strong id="weekly-total">0 min this week</strong></div></article>
+            <article class="surface-card quick-card"><div class="card-header"><div><h3>Quick start</h3><p>Pick your movement</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-bolt"></use></svg></span></div><div class="quick-list"><button data-quick-sport="run" class="quick-row"><span class="sport-symbol run">↗</span><span><strong>Running</strong><small>Find your stride</small></span><svg class="icon"><use href="#i-chevron"></use></svg></button><button data-quick-sport="bike" class="quick-row"><span class="sport-symbol bike">◉</span><span><strong>Cycling</strong><small>Explore a new route</small></span><svg class="icon"><use href="#i-chevron"></use></svg></button><button data-quick-sport="walk" class="quick-row"><span class="sport-symbol walk">⌁</span><span><strong>Walking</strong><small>One step at a time</small></span><svg class="icon"><use href="#i-chevron"></use></svg></button></div></article>
+          </div>
+          <div class="progress-teaser surface-card"><div><span class="micro-label">CALISTHENICS PROGRESS</span><h3><span id="dash-calisthenics-reps">0</span> reps logged this week</h3><p>Track push, pull, legs, core and weighted variations.</p></div><button class="btn btn-primary" data-nav="calisthenics">Log workout <svg class="icon"><use href="#i-arrow"></use></svg></button></div>
+          <div class="dashboard-columns second-row"><article class="surface-card"><div class="card-header"><div><h3>Upcoming plans</h3><p>What's next on your calendar</p></div><button class="text-action" data-nav="schedule">View calendar <svg class="icon"><use href="#i-arrow"></use></svg></button></div><div id="dashboard-upcoming" class="compact-list"></div></article><article class="surface-card route-teaser"><div class="card-header"><div><h3>Hit the road</h3><p>See where movement takes you</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-pin"></use></svg></span></div><div class="route-illustration"><div class="route-line"></div><span class="route-pin pin-a">A</span><span class="route-pin pin-b">B</span></div><button class="text-action" data-nav="routes">Open GPS tracker <svg class="icon"><use href="#i-arrow"></use></svg></button></article></div>
+        </section>
+
+        <section id="view-activity" class="view" aria-labelledby="activity-title"><div class="page-eyebrow">MOVE MORE, FEEL MORE</div><div class="page-heading"><div><h1 id="activity-title">Record an <span class="accent-text">activity.</span></h1><p>Your session starts here. Choose a sport and press start.</p></div></div>
+          <div class="activity-layout"><article class="surface-card workout-panel"><div class="card-header"><div><h3>Live workout</h3><p>Built-in stopwatch</p></div><span id="timer-status" class="status-badge">READY</span></div><div class="sport-selector" role="group" aria-label="Pilih jenis olahraga"><button class="sport-choice selected" data-sport="run">Running</button><button class="sport-choice" data-sport="bike">Cycling</button><button class="sport-choice" data-sport="walk">Walking</button><button class="sport-choice" data-sport="workout">Workout</button></div><div class="timer-core"><div class="timer-orbit"><span class="timer-upper">ELAPSED TIME</span><div id="timer-display" class="timer-display">00:00:00</div><span id="timer-type">RUNNING SESSION</span></div></div><div class="timer-actions"><button id="timer-start" class="btn btn-primary"><svg class="icon"><use href="#i-play"></use></svg> Start</button><button id="timer-finish" class="btn btn-dark" disabled><svg class="icon"><use href="#i-check"></use></svg> Save workout</button><button id="timer-reset" class="btn btn-icon" title="Reset timer" aria-label="Reset timer"><svg class="icon"><use href="#i-reset"></use></svg></button></div><div class="workout-hint"><svg class="icon"><use href="#i-pin"></use></svg> GPS distance is added if route tracking is active during your workout.</div></article>
+            <article class="surface-card history-panel"><div class="card-header"><div><h3>Activity history</h3><p>Your completed sessions</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-activity"></use></svg></span></div><div id="activity-history" class="history-list"></div></article></div>
+        </section>
+
+        <section id="view-calisthenics" class="view" aria-labelledby="calisthenics-title">
+          <div class="page-eyebrow">REPS. LOAD. CONSISTENCY.</div>
+          <div class="page-heading"><div><h1 id="calisthenics-title">Calisthenics <span class="accent-text">log.</span></h1><p>Catat setiap set, repetisi, variasi, dan beban tambahan.</p></div></div>
+          <div class="calisthenics-layout">
+            <article class="surface-card log-panel">
+              <div class="card-header"><div><h3>Log training</h3><p>Satu entri untuk satu gerakan dalam sesi latihan.</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-dumbbell"></use></svg></span></div>
+              <form id="calisthenics-form" class="calisthenics-form">
+                <div class="form-grid"><div><label for="cal-date">Tanggal</label><input id="cal-date" type="date" required></div><div><label for="cal-category">Kategori</label><select id="cal-category"><option value="pull">Pull</option><option value="push">Push</option><option value="legs">Legs</option><option value="core">Core</option><option value="skill">Skill</option></select></div></div>
+                <label for="cal-exercise">Gerakan / variasi</label><select id="cal-exercise" required></select>
+                <div class="form-grid"><div><label for="cal-load">Beban tambahan (kg)</label><input id="cal-load" type="number" min="0" max="300" step="0.5" value="0" inputmode="decimal"></div><div><label for="cal-effort">RPE (opsional)</label><select id="cal-effort"><option value="">Tidak dicatat</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div>
+                <div class="set-input-heading"><div><strong>Repetisi per set</strong><small>Isi set yang dilakukan saja.</small></div><span>MAKS. 6 SET</span></div>
+                <div class="set-input-grid"><div><label for="cal-set-1">Set 1</label><input id="cal-set-1" class="cal-set" type="number" min="1" max="999" placeholder="6" inputmode="numeric"></div><div><label for="cal-set-2">Set 2</label><input id="cal-set-2" class="cal-set" type="number" min="1" max="999" placeholder="6" inputmode="numeric"></div><div><label for="cal-set-3">Set 3</label><input id="cal-set-3" class="cal-set" type="number" min="1" max="999" placeholder="5" inputmode="numeric"></div><div><label for="cal-set-4">Set 4</label><input id="cal-set-4" class="cal-set" type="number" min="1" max="999" placeholder="5" inputmode="numeric"></div><div><label for="cal-set-5">Set 5</label><input id="cal-set-5" class="cal-set" type="number" min="1" max="999" placeholder="—" inputmode="numeric"></div><div><label for="cal-set-6">Set 6</label><input id="cal-set-6" class="cal-set" type="number" min="1" max="999" placeholder="—" inputmode="numeric"></div></div>
+                <label for="cal-notes">Catatan teknik / kondisi</label><input id="cal-notes" maxlength="180" placeholder="Contoh: strict full ROM, 3 menit rest">
+                <button class="btn btn-primary btn-full" type="submit"><svg class="icon"><use href="#i-check"></use></svg> Simpan progres</button>
+              </form>
+            </article>
+            <article class="surface-card log-history-panel"><div class="card-header"><div><h3>Riwayat calisthenics</h3><p>Data latihan tersimpan di perangkat ini.</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-clock"></use></svg></span></div><div id="calisthenics-history" class="calisthenics-history"></div></article>
+          </div>
+        </section>
+
+        <section id="view-coach" class="view" aria-labelledby="coach-title">
+          <div class="page-eyebrow"><span class="live-dot"></span> PERSONAL TRAINING INTELLIGENCE</div>
+          <div class="page-heading"><div><h1 id="coach-title">AI <span class="accent-text">Coach.</span></h1><p>Evaluasi progres berdasarkan catatan latihan akunmu.</p></div><button id="coach-refresh" class="btn btn-outline" type="button">↻ Analisis ulang</button></div>
+          <div class="coach-hero surface-card"><div class="coach-orb"><svg class="icon"><use href="#i-spark"></use></svg></div><div><span class="micro-label">FITTRACK COACH · BETA</span><h2 id="coach-greeting">Bangun progres dari data latihanmu.</h2><p id="coach-summary">Simpan latihan calisthenics untuk mendapatkan evaluasi yang relevan.</p><small id="coach-data-source">Sumber: catatan calisthenics yang tersimpan di akun/perangkat aktif.</small></div></div>
+          <div class="metric-grid coach-metrics">
+            <article class="metric-card"><span class="metric-description">SESI · 7 HARI</span><strong id="coach-sessions">0</strong><span id="coach-sessions-change" class="metric-change">Belum ada data</span></article>
+            <article class="metric-card"><span class="metric-description">TOTAL REPS · 7 HARI</span><strong id="coach-reps">0</strong><span id="coach-reps-change" class="metric-change">Belum ada data</span></article>
+            <article class="metric-card"><span class="metric-description">TOTAL SET · 7 HARI</span><strong id="coach-sets">0</strong><span>Akumulasi set tercatat</span></article>
+            <article class="metric-card"><span class="metric-description">LOAD VOLUME · 7 HARI</span><strong id="coach-load">0</strong><span>kg × reps · jika beban dicatat</span></article>
+          </div>
+          <div class="dashboard-columns coach-columns">
+            <article class="surface-card"><div class="card-header"><div><h3>Analisis progres</h3><p>Perbandingan 7 hari terakhir dengan 7 hari sebelumnya.</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-chart"></use></svg></span></div><div id="coach-insights" class="coach-insights"></div></article>
+            <article class="surface-card"><div class="card-header"><div><h3>Fokus berikutnya</h3><p>Saran sederhana dari pola latihan yang tercatat.</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-bolt"></use></svg></span></div><div id="coach-next-steps" class="coach-next-steps"></div></article>
+          </div>
+          <article class="surface-card ai-chat-card" aria-labelledby="ai-chat-title">
+            <div class="card-header"><div><h3 id="ai-chat-title">Tanya FitTrack AI</h3><p>Asisten generatif yang menjawab dengan konteks riwayat latihan akunmu.</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-spark"></use></svg></span></div>
+            <div id="ai-chat-messages" class="ai-chat-messages" aria-live="polite"><div class="ai-chat-bubble assistant"><strong>FitTrack AI</strong><p>Halo! Tanyakan progres, teknik latihan, pembagian sesi, atau pemulihan. Aku akan menggunakan catatan latihanmu sebagai konteks jika tersedia.</p></div></div>
+            <form id="ai-chat-form" class="ai-chat-form"><label class="sr-only" for="ai-chat-input">Pesan untuk FitTrack AI</label><textarea id="ai-chat-input" rows="2" maxlength="1500" placeholder="Contoh: Evaluasi progres pull-up saya dan apa fokus berikutnya?" required></textarea><button class="btn btn-primary" id="ai-chat-send" type="submit">Kirim</button></form>
+            <p class="coach-disclaimer">AI generatif memerlukan konfigurasi Supabase Edge Function dan OpenAI API key. Jangan gunakan sebagai pengganti tenaga kesehatan atau pelatih yang mengawasi langsung. Saran latihan dibuat bertahap dan mengutamakan keselamatan.</p>
+          </article>
+        </section>
+
+        <section id="view-schedule" class="view" aria-labelledby="schedule-title"><div class="page-eyebrow">PLAN IT. DO IT. REPEAT.</div><div class="page-heading"><div><h1 id="schedule-title">Your <span class="accent-text">schedule.</span></h1><p>Make time for what moves you.</p></div></div>
+          <div class="schedule-layout"><article class="surface-card calendar-card"><div class="calendar-toolbar"><h3 id="calendar-month">October 2026</h3><div class="calendar-buttons"><button id="month-prev" class="icon-button" aria-label="Bulan sebelumnya">‹</button><button id="month-next" class="icon-button" aria-label="Bulan berikutnya">›</button></div></div><div class="calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="calendar-days" id="calendar-days"></div><div class="calendar-legend"><span><i class="legend-square"></i> Scheduled activity</span><span>Tap a day to select</span></div></article>
+            <div class="schedule-side"><article class="surface-card"><div class="card-header"><div><h3>Add a workout</h3><p>Set a goal for a day</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-plus"></use></svg></span></div><form id="plan-form" class="plan-form"><label for="plan-title">Activity name</label><input id="plan-title" maxlength="60" placeholder="e.g. Morning run" required><div class="form-grid"><div><label for="plan-date">Date</label><input id="plan-date" type="date" required></div><div><label for="plan-time">Time</label><input id="plan-time" type="time" value="06:30" required></div></div><label for="plan-sport">Activity type</label><select id="plan-sport"><option value="run">Running</option><option value="bike">Cycling</option><option value="walk">Walking</option><option value="workout">Workout</option></select><button class="btn btn-primary btn-full" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> Add to schedule</button></form></article><article class="surface-card"><div class="card-header"><div><h3 id="selected-day-label">Selected day</h3><p>Planned activities</p></div></div><div class="compact-list" id="selected-day-plans"></div></article></div></div>
+        </section>
+
+        <section id="view-routes" class="view" aria-labelledby="routes-title"><div class="page-eyebrow">EXPLORE YOUR WORLD</div><div class="page-heading"><div><h1 id="routes-title">Routes <span class="accent-text">& GPS.</span></h1><p>Map your movement in real time.</p></div><button id="locate-button" class="btn btn-outline"><svg class="icon"><use href="#i-pin"></use></svg> My location</button></div>
+          <div class="routes-layout"><article class="surface-card map-card"><div class="map-surface"><div id="route-map"></div><div id="map-fallback" class="map-fallback"><svg class="icon"><use href="#i-map"></use></svg><strong>Map unavailable</strong><span>Check your internet connection to load OpenStreetMap.</span></div></div><div class="map-caption">Map data © OpenStreetMap contributors · Requires internet access</div></article><div class="routes-side"><article class="surface-card"><div class="card-header"><div><h3>GPS tracker</h3><p>Record your outdoor route</p></div><span id="gps-indicator" class="status-badge">IDLE</span></div><div class="gps-distance" id="gps-distance">0.00 <small>km</small></div><div class="gps-subtitle">Current route distance</div><p class="gps-message" id="gps-message" role="status">Press Start tracking to request GPS permission.</p><div class="tracking-buttons"><button class="btn btn-primary btn-full" id="track-toggle"><svg class="icon"><use href="#i-play"></use></svg> Start tracking</button><button class="btn btn-outline btn-full" id="track-reset">Clear route</button></div><a id="open-osm" class="osm-link" href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">View in OpenStreetMap ↗</a></article><article class="surface-card"><div class="card-header"><div><h3>Saved routes</h3><p>Previously recorded paths</p></div></div><div id="saved-routes" class="compact-list"></div></article></div></div>
+        </section>
+
+        <section id="view-camera" class="view" aria-labelledby="camera-title"><div class="page-eyebrow">CAPTURE THE MOMENT</div><div class="page-heading"><div><h1 id="camera-title">Camera <span class="accent-text">& gallery.</span></h1><p>The best memories happen along the way.</p></div></div><div class="camera-layout"><article class="surface-card camera-panel"><div class="camera-viewport"><video id="camera-video" autoplay muted playsinline></video><div id="camera-placeholder" class="camera-placeholder"><div class="camera-placeholder-icon"><svg class="icon"><use href="#i-camera"></use></svg></div><strong>Keep the moment.</strong><span>Enable the camera to snap your training moments.</span></div></div><div class="camera-controls"><button id="camera-start" class="btn btn-primary"><svg class="icon"><use href="#i-camera"></use></svg> Enable camera</button><button id="camera-snap" class="btn btn-dark" disabled>Take photo</button><button id="camera-flip" class="btn btn-outline" disabled>Flip</button><button id="camera-stop" class="btn btn-outline" disabled>Turn off</button></div><p class="helper-note">Camera requires browser permission and a secure origin (localhost/HTTPS on most browsers).</p><canvas id="photo-canvas" hidden></canvas></article><article class="surface-card gallery-panel"><div class="card-header"><div><h3>Training gallery</h3><p>Saved locally in this browser</p></div><span class="card-header-icon"><svg class="icon"><use href="#i-image"></use></svg></span></div><label class="upload-action"><svg class="icon"><use href="#i-upload"></use></svg> Add image from device<input id="photo-upload" type="file" accept="image/*" hidden></label><div class="gallery-grid" id="gallery-grid"></div></article></div></section>
+
+        <section id="view-stats" class="view" aria-labelledby="stats-title"><div class="page-eyebrow">CONSISTENCY IS EVERYTHING</div><div class="page-heading"><div><h1 id="stats-title">Your <span class="accent-text">statistics.</span></h1><p>Every finished session tells a story.</p></div></div><div class="stat-banner"><span>THE BIG PICTURE</span><h2 id="stats-headline">Your story starts with one workout.</h2><p id="stats-subtitle">Record your first activity to build your statistics.</p></div><div class="metric-grid stats-metrics"><article class="metric-card"><span class="metric-description">TOTAL WORKOUTS</span><strong id="stats-count">0</strong><span>Completed sessions</span></article><article class="metric-card"><span class="metric-description">TOTAL DISTANCE</span><strong><span id="stats-distance">0.0</span><small> km</small></strong><span>GPS measured</span></article><article class="metric-card"><span class="metric-description">MOVING TIME</span><strong id="stats-time">0m</strong><span>All recorded workouts</span></article><article class="metric-card"><span class="metric-description">AVERAGE WORKOUT</span><strong id="stats-average">0m</strong><span>Time per session</span></article></div><div class="dashboard-columns"><article class="surface-card"><div class="card-header"><div><h3>Last 7 days</h3><p>Movement in minutes</p></div></div><div class="bar-chart" id="stats-chart"></div></article><article class="surface-card"><div class="card-header"><div><h3>Activity breakdown</h3><p>Workouts by type</p></div></div><div id="sport-breakdown" class="breakdown-list"></div></article></div>
+          <div class="section-title progress-section-title"><div><h2>Calisthenics progression</h2><p>Akumulasi repetisi dan perkembangan dari minggu ke minggu, bulan ke bulan, hingga tahunan.</p></div><div class="stats-actions"><button id="export-excel" class="btn btn-outline" type="button">Export Excel</button><button class="text-action" data-nav="calisthenics">Add workout <svg class="icon"><use href="#i-arrow"></use></svg></button></div></div>
+          <article class="surface-card cal-progress-card">
+            <div class="progress-filters"><div><label for="progress-period">Periode statistik</label><select id="progress-period"><option value="week">Mingguan · 8 minggu</option><option value="month" selected>Bulanan · 12 bulan</option><option value="year">Tahunan · 5 tahun</option></select></div><div><label for="progress-exercise">Filter gerakan</label><select id="progress-exercise"><option value="all">Semua gerakan</option></select></div></div>
+            <div class="progress-summary-grid"><div class="progress-stat"><span>TOTAL REPS</span><strong id="progress-total-reps">0</strong><small id="progress-reps-change" class="metric-change">— vs periode lalu</small></div><div class="progress-stat"><span>TOTAL SETS</span><strong id="progress-total-sets">0</strong><small id="progress-sets-change" class="metric-change">— vs periode lalu</small></div><div class="progress-stat"><span>SESI LATIHAN</span><strong id="progress-total-sessions">0</strong><small id="progress-sessions-change" class="metric-change">— vs periode lalu</small></div><div class="progress-stat"><span>VOLUME BEBAN</span><strong id="progress-load-volume">0</strong><small id="progress-load-change" class="metric-change">— vs periode lalu · kg × reps</small></div></div>
+            <div class="progress-chart-heading"><div><h3 id="progress-chart-title">Repetisi per bulan</h3><p id="progress-comparison">Belum ada data untuk dibandingkan.</p></div><span class="trend-pill" id="progress-trend">—</span></div>
+            <div id="calisthenics-progress-chart" class="progress-bars"></div>
+            <div class="progress-table-wrap"><table class="progress-table"><thead><tr><th>Gerakan</th><th>Sesi</th><th>Reps</th><th>Best set</th><th>Beban</th></tr></thead><tbody id="exercise-progress-table"><tr><td colspan="5">Belum ada data calisthenics.</td></tr></tbody></table></div>
+          </article>
+        </section>
+      </main>
+      <footer class="app-footer">© <span id="footer-year"></span> FitTrack <span>·</span> Made for the moments that move you.</footer>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navigasi mobile"><button class="mobile-link active" data-nav="dashboard"><svg class="icon"><use href="#i-home"></use></svg><span>Home</span></button><button class="mobile-link" data-nav="activity"><svg class="icon"><use href="#i-activity"></use></svg><span>Activity</span></button><button class="mobile-link" data-nav="calisthenics"><svg class="icon"><use href="#i-dumbbell"></use></svg><span>Train</span></button><button class="mobile-link" data-nav="schedule"><svg class="icon"><use href="#i-calendar"></use></svg><span>Plan</span></button><button class="mobile-link" data-nav="routes"><svg class="icon"><use href="#i-map"></use></svg><span>Route</span></button><button class="mobile-link" data-nav="stats"><svg class="icon"><use href="#i-chart"></use></svg><span>Stats</span></button><button class="mobile-link" data-nav="coach"><svg class="icon"><use href="#i-spark"></use></svg><span>Coach</span></button></nav>
+  <section id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button id="auth-close" class="auth-close" type="button" aria-label="Tutup" hidden>×</button>
+      <span class="auth-kicker">FITTRACK ACCOUNT</span>
+      <h2 id="auth-title">Sinkronkan progresmu.</h2>
+      <p class="auth-description">Masuk atau buat akun untuk menggunakan FitTrack dan menyimpan progres latihanmu di cloud.</p>
+      <form id="auth-form" class="auth-form">
+        <label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required placeholder="nama@email.com">
+        <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Minimal 8 karakter">
+        <div class="auth-actions"><button class="btn btn-primary" type="submit" id="auth-submit">Masuk</button><button class="btn btn-outline" type="button" id="auth-signup">Daftar</button></div>
+      </form>
+      <button id="auth-logout" class="auth-logout" type="button" hidden>Keluar dari akun</button>
+      <button id="auth-import-local" class="btn btn-outline" type="button" hidden>Impor catatan lokal ke akun ini</button>
+      <p id="auth-status" class="auth-status" role="status"></p>
+      <small class="auth-note">Login diperlukan. Sesi akun akan diingat oleh browser sampai kamu keluar.</small>
+    </div>
+  </section>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
